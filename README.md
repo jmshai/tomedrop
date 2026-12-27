@@ -6,7 +6,9 @@ TomeDrop is a small, free Mac app for people who read on both Apple devices and 
 
 If you have been looking for a way to use your Apple Books library on an Android e-reader, or for a lightweight Calibre alternative on macOS, this is what TomeDrop is for.
 
-![TomeDrop library on macOS showing synced and unsynced EPUB books](docs/library.png)
+![Demo: TomeDrop picks up a downloaded EPUB, changes its cover, syncs it to Apple Books and shares it with an e-reader](docs/demo.gif)
+
+*Shown with public-domain books. The e-reader screen is an illustration.*
 
 **[Download TomeDrop for Mac](https://github.com/jmshai/tomedrop/releases/latest/download/TomeDrop.dmg)** (macOS 13 or later, Apple silicon and Intel, under 1 MB)
 
@@ -34,6 +36,8 @@ If you have been looking for a way to use your Apple Books library on an Android
 - **Sync or remove in bulk.** Select several books and remove them from TomeDrop, from Apple Books, or from both. Removed files go to the Trash.
 - **OPDS catalog.** Works with reading apps that support OPDS, and has a plain download page for e-readers that only have a browser.
 - **No account and no TomeDrop cloud.** Books go directly from your Mac to your e-reader.
+
+![TomeDrop library on macOS showing synced and unsynced EPUB books](docs/library.png)
 
 ![Selecting several books in TomeDrop to sync or remove them together](docs/select.png)
 
