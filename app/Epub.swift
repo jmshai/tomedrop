@@ -210,7 +210,7 @@ func writeEpub(_ epub: URL, _ info: BookInfo, cover image: URL, to dest: URL) th
     let old = info.cover ?? ""
     let keep = ["jpg", "jpeg", "png"].contains(ext(old))
     let dir = (info.opf as NSString).deletingLastPathComponent
-    let name = keep ? old : (dir.isEmpty ? "" : dir + "/") + "litsync-cover.jpg"
+    let name = keep ? old : (dir.isEmpty ? "" : dir + "/") + "tomedrop-cover.jpg"
     let art = try encodeCover(image, png: ext(name) == "png")
     let src = try ZipReader(epub), out = try startEpub(dest)
     var done: Set = ["mimetype", name]
@@ -241,9 +241,9 @@ private func addCoverEntry(_ opf: Data) throws -> Data {
     sub(#"<(?:\w+:)?meta\b[^>]*\bname=["']cover["'][^>]*?(?:/>|>\s*</(?:\w+:)?meta>)"#, "")
     sub(#"(\bproperties=["'][^"']*)\bcover-image\b"#, "$1")
     let v3 = s.range(of: #"<(?:\w+:)?package\b[^>]*\bversion=["']3"#, options: .regularExpression) != nil
-    try insert(before: "metadata") { "<\($0)meta name=\"cover\" content=\"litsync-cover\"/>" }
+    try insert(before: "metadata") { "<\($0)meta name=\"cover\" content=\"tomedrop-cover\"/>" }
     try insert(before: "manifest") {
-        "<\($0)item id=\"litsync-cover\" href=\"litsync-cover.jpg\" media-type=\"image/jpeg\"\(v3 ? " properties=\"cover-image\"" : "")/>"
+        "<\($0)item id=\"tomedrop-cover\" href=\"tomedrop-cover.jpg\" media-type=\"image/jpeg\"\(v3 ? " properties=\"cover-image\"" : "")/>"
     }
     return Data(s.utf8)
 }

@@ -4,8 +4,8 @@ import xml.etree.ElementTree as ET
 T = tempfile.TemporaryDirectory(); R = pathlib.Path(T.name).resolve(); PORT = 8796; bad = 0
 for d in ('home', 'apple', 'watch', 'bin'): (R / d).mkdir()
 PAGE = pathlib.Path(__file__).resolve().parent.parent / 'gui.html'
-ENV = {**os.environ, 'LITSYNC_HOME': str(R/'home'), 'LITSYNC_APPLE_DIR': str(R/'apple'), 'LITSYNC_TEST_DIR': str(R/'bin'),
-       'LITSYNC_PORT': str(PORT), 'LITSYNC_PAGE': str(PAGE)}
+ENV = {**os.environ, 'TOMEDROP_HOME': str(R/'home'), 'TOMEDROP_APPLE_DIR': str(R/'apple'), 'TOMEDROP_TEST_DIR': str(R/'bin'),
+       'TOMEDROP_PORT': str(PORT), 'TOMEDROP_PAGE': str(PAGE)}
 CFG = R / 'home/config.json'
 CFG.write_text(json.dumps({'watch': str(R/'watch'), 'token': 'x'}))
 
@@ -36,7 +36,7 @@ def png(w=30, h=45):
 def call(p, d=None, h={}, method=None):
     try:
         body = d if d is None or isinstance(d, bytes) else json.dumps(d).encode()
-        r = urllib.request.urlopen(urllib.request.Request(f'http://localhost:{PORT}{p}', body, {'X-LitSync': '1', **h}, method=method), timeout=20)
+        r = urllib.request.urlopen(urllib.request.Request(f'http://localhost:{PORT}{p}', body, {'X-TomeDrop': '1', **h}, method=method), timeout=20)
         return r.status, r.read()
     except urllib.error.HTTPError as e: return e.code, e.read()
 def start():
@@ -84,7 +84,7 @@ try:
     (R/'bin/FAIL').touch(); n = len(state()['books']); c, m = rm('JN', 'both'); ok('trash failure loses nothing', c == 400 and len(state()['books']) == n, m)
     c, m = rm('Q', 'apple'); ok('trash failure leaves no stray copy', c == 400 and f('Q')['apple'] and not list((R/'home/books').glob(f('Q')['id'] + '*'))); (R/'bin/FAIL').unlink()
     c, m = rm('JN', 'both'); ok('remove both', c == 200 and not f('J') and not f('N') and trashed() == 3 and m == '2 books moved to the Trash', m)
-    c, m = rm('P', 'litsync'); ok('litsync only', not f('P') and (R/'apple/P.epub').exists() and trashed() == 3 and 'Nothing was deleted' in m, m)
+    c, m = rm('P', 'tomedrop'); ok('tomedrop only', not f('P') and (R/'apple/P.epub').exists() and trashed() == 3 and 'Nothing was deleted' in m, m)
     ok('hidden listed', [h['title'] for h in state()['hidden']] == ['P'])
     c, _ = art('Q'); ok('apple copy untouched by cover change', c == 200 and (R/'apple/Q.epub/O/c v.jpg').read_text() == 'old')
     c, m = rm('Q', 'apple'); q = f('Q'); ok('apple only', not q['apple'] and q['synced'] and '<title>Q<' in feed() and trashed() == 4, m)
@@ -101,11 +101,11 @@ try:
         def lget(p): c = g(p); c.request('GET', p); r = c.getresponse(); r.read(); return r.status
         ok('network sees only the feed', (lget('/k/x/opds'), lget('/'), lget('/api/state')) == (200, 404, 404)); ok('device seen', state()['lastDevice'])
     ok('wrong key', call('/k/y/opds')[0] == 404 and call('/k/xx/opds')[0] == 404); ok('foreign host refused', call('/api/state', h={'Host': 'evil.com'})[0] == 404)
-    ok('cross-site post refused', call('/api/options', {'pdf': True}, {'X-LitSync': ''})[0] == 404 and not state()['pdf'])
-    ok('refusals always reach the sender', all(call('/api/options', b'x' * 300000, {'X-LitSync': ''})[0] == 404 for _ in range(150)))
+    ok('cross-site post refused', call('/api/options', {'pdf': True}, {'X-TomeDrop': ''})[0] == 404 and not state()['pdf'])
+    ok('refusals always reach the sender', all(call('/api/options', b'x' * 300000, {'X-TomeDrop': ''})[0] == 404 for _ in range(150)))
     ok('path tricks refused', call('/k/x/book/../../config.json')[0] == 404 and call('/%2e%2e/config.json')[0] == 404)
     import socket
-    for junk in (b'\r\n\r\n', b'GET\r\n\r\n', b'\xff' * 40000, b'POST /api/sync HTTP/1.1\r\nHost: localhost\r\nX-LitSync: 1\r\nContent-Length: -5\r\n\r\n'):
+    for junk in (b'\r\n\r\n', b'GET\r\n\r\n', b'\xff' * 40000, b'POST /api/sync HTTP/1.1\r\nHost: localhost\r\nX-TomeDrop: 1\r\nContent-Length: -5\r\n\r\n'):
         k = socket.create_connection(('127.0.0.1', PORT)); k.settimeout(5)
         try: k.sendall(junk); k.recv(100)
         except OSError: pass

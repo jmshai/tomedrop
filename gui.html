@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>LitSync</title>
+<title>TomeDrop</title>
 <style>
 :root{color-scheme:light dark;--bg:#fff;--side:#f2f2f4;--group:#f5f5f7;--ink:#1d1d1f;--dim:#6e6e73;--line:#0000001a;--sel:#00000014;--field:#0000000d;--accent:#007aff;--link:#0066cc;--bad:#c9251a;--off:#d1d1d6;--btn:#fff}
 @media(prefers-color-scheme:dark){:root{--bg:#1e1e1e;--side:#29292b;--group:#2a2a2c;--ink:#f5f5f7;--dim:#a1a1a6;--line:#ffffff1c;--sel:#ffffff1f;--field:#ffffff14;--accent:#0a84ff;--link:#4ba3ff;--bad:#ff6961;--off:#525256;--btn:#48484a}}
@@ -99,7 +99,7 @@ body.drag main{box-shadow:inset 0 0 0 3px var(--accent)}
 <section id="activity" class="pane" hidden><div class="group" id="log"></div><div id="skipbox"><h2>Not Shared</h2><div class="group" id="skipped"></div></div></section>
 <section id="settings" class="pane" hidden><h2>Importing</h2><div class="group"><div class="row"><div>Watched folder<div class="dim" id="watch"></div></div><button class="btn" id="choose">Choose…</button></div>
 <label class="row"><div>Sync new books automatically<div class="dim">Skips the chance to change the cover first.</div></div><input class="sw" type="checkbox" role="switch" id="auto"></label>
-<label class="row"><div>Import PDFs<div class="dim">Only PDFs added after you turn this on.</div></div><input class="sw" type="checkbox" role="switch" id="pdf"></label></div><div id="hidbox" hidden><h2>Removed from LitSync Only</h2><div class="group" id="hidden"></div><p class="note">These are still in Apple Books, but LitSync doesn’t share them with your e-reader.</p></div></section>
+<label class="row"><div>Import PDFs<div class="dim">Only PDFs added after you turn this on.</div></div><input class="sw" type="checkbox" role="switch" id="pdf"></label></div><div id="hidbox" hidden><h2>Removed from TomeDrop Only</h2><div class="group" id="hidden"></div><p class="note">These are still in Apple Books, but TomeDrop doesn’t share them with your e-reader.</p></div></section>
 </main>
 <dialog id="ask" aria-labelledby="rt"><h3 id="rt"></h3><p id="rp"></p><div id="ro"></div><button class="btn" id="rc">Cancel</button></dialog>
 <div id="menu" popover></div><div id="toast" role="status"></div>
@@ -113,7 +113,7 @@ let view='library';
 function nav(){const v=views.includes(location.hash.slice(1))?location.hash.slice(1):'library';
  for(const x of views){$(x).hidden=x!==v;const a=document.querySelector('nav a[href="#'+x+'"]');x===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current')}
  $('title').textContent=v[0].toUpperCase()+v.slice(1);view=v;if(v!=='library')selecting=false,sel.clear();bar();document.querySelector('main').scrollTop=0}
-async function post(p,body,h={}){const r=await fetch('/api/'+p,{method:'POST',headers:{'X-LitSync':'1',...h},body});const j=await r.json();msg=j.error||'';if(j.message)toast(j.message);await load();return !j.error}
+async function post(p,body,h={}){const r=await fetch('/api/'+p,{method:'POST',headers:{'X-TomeDrop':'1',...h},body});const j=await r.json();msg=j.error||'';if(j.message)toast(j.message);await load();return !j.error}
 function toast(x){$('toast').textContent=x;clearTimeout(toastT);toastT=setTimeout(()=>$('toast').textContent='',7000)}
 const visible=()=>[...document.querySelectorAll('.book')].map(d=>d.dataset.id);
 function toggle(i){sel.has(i)?sel.delete(i):sel.add(i);paint();bar()}
@@ -131,8 +131,8 @@ function menu(b,btn){const m=$('menu'),items=[];if(b.ext==='epub')items.push(['C
 const sync=ids=>post('sync',JSON.stringify({ids}));
 async function cover(id,f){await post('cover',f,{'X-Id':id,'X-Name':'cover'})}
 function ask(bs){const one=bs.length===1,ap=bs.some(b=>b.apple);$('rt').textContent='Remove '+(one?'“'+bs[0].title+'”':bs.length+' books')+'?';
- $('rp').textContent=(ap?'Removed copies go to the Trash. Removing from Apple Books also removes from your other Apple devices.':'LitSync’s '+(one?'copy goes':'copies go')+' to the Trash.');
- const opts=ap?[['both','Remove from Both'],['litsync','LitSync Only'],['apple','Apple Books Only']]:[['litsync','Move to Trash']];
+ $('rp').textContent=(ap?'Removed copies go to the Trash. Removing from Apple Books also removes from your other Apple devices.':'TomeDrop’s '+(one?'copy goes':'copies go')+' to the Trash.');
+ const opts=ap?[['both','Remove from Both'],['tomedrop','TomeDrop Only'],['apple','Apple Books Only']]:[['tomedrop','Move to Trash']];
  $('ro').replaceChildren(...opts.map(([w,l])=>{const o=el('button','btn'+(w==='both'||!ap?' danger':''),l);o.onclick=async()=>{$('ask').close();if(await post('remove',JSON.stringify({ids:bs.map(b=>b.id),where:w})))mode(false)};return o}));$('ask').showModal();$('rc').focus()}
 $('select').onclick=()=>mode(true);$('done').onclick=()=>mode(false);
 $('all').onclick=()=>{const v=visible(),full=v.every(i=>sel.has(i));v.forEach(i=>full?sel.delete(i):sel.add(i));paint();bar()};
@@ -151,11 +151,11 @@ function books(){const q=$('q').value.toLowerCase(),list=S.books.filter(b=>(b.ti
   const x=el('button','more','•••');x.title='More';x.setAttribute('aria-label','Options for '+b.title);x.onclick=e=>{e.stopPropagation();menu(b,x)};m.append(x);d.append(m);
   return d}));
  paint();if(!list.length)$('books').append(el('p','empty',S.books.length?'No Results':'Download an EPUB or drop one here.'))}
-async function load(){try{S=await(await fetch('/api/state')).json()}catch{$('error').textContent='LitSync has stopped. Open it again to keep syncing.';return}
+async function load(){try{S=await(await fetch('/api/state')).json()}catch{$('error').textContent='TomeDrop has stopped. Open it again to keep syncing.';return}
  $('error').textContent=msg||S.error;$('auto').checked=S.auto;$('apple').checked=S.apple;$('pdf').checked=S.pdf;
  if($('plain').textContent!==S.address){$('plain').textContent=S.address;$('opds').textContent=S.address+'/opds'}
  const w=S.watch.replace(/^\/Users\/[^/]+/,'~');$('watch').textContent=w;$('status').textContent='Watching '+w.split('/').pop();
- $('seen').textContent=S.lastDevice?ago(S.lastDevice):'Not since LitSync opened';
+ $('seen').textContent=S.lastDevice?ago(S.lastDevice):'Not since TomeDrop opened';
  $('log').replaceChildren(...(S.log.length?S.log.map(l=>row(l.text,ago(l.at))):[row('Waiting for new books')]));
  $('hidbox').hidden=!S.hidden.length;const hs=JSON.stringify(S.hidden);if($('hidden').dataset.s!==hs){$('hidden').dataset.s=hs;$('hidden').replaceChildren(...S.hidden.map(h=>{const r=row(h.title),x=el('button','btn','Put Back');x.setAttribute('aria-label','Put back '+h.title);x.onclick=()=>post('unhide',JSON.stringify({id:h.id}));r.append(x);return r}))}
  $('skipbox').hidden=!S.skipped.length;$('skipped').replaceChildren(...S.skipped.map(s=>row(s.name,s.why)));books()}

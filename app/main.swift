@@ -17,7 +17,7 @@ final class App: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavigationDele
         web.navigationDelegate = self
         window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1120, height: 780),
                           styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView], backing: .buffered, defer: false)
-        window.title = "LitSync"
+        window.title = "TomeDrop"
         window.titleVisibility = .hidden
         window.titlebarAppearsTransparent = true  // the sidebar runs up behind the window buttons
         window.isReleasedWhenClosed = false
@@ -41,7 +41,7 @@ final class App: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavigationDele
 
     func fail(_ text: String) {
         let a = NSAlert()
-        a.messageText = "LitSync could not start"
+        a.messageText = "TomeDrop could not start"
         a.informativeText = text
         NSApp.activate(ignoringOtherApps: true)
         a.runModal()
@@ -65,14 +65,14 @@ final class App: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavigationDele
 
     func buildMenus() {
         item = NSStatusBar.system.statusItem(withLength: NSStatusItem.squareLength)
-        item.button?.image = NSImage(systemSymbolName: "books.vertical", accessibilityDescription: "LitSync")
+        item.button?.image = NSImage(systemSymbolName: "books.vertical", accessibilityDescription: "TomeDrop")
         let m = NSMenu()
         m.delegate = self
-        m.addItem(withTitle: "Show LitSync", action: #selector(show), keyEquivalent: "").target = self
+        m.addItem(withTitle: "Show TomeDrop", action: #selector(show), keyEquivalent: "").target = self
         login.target = self
         m.addItem(login)
         m.addItem(.separator())
-        m.addItem(withTitle: "Quit LitSync", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "")
+        m.addItem(withTitle: "Quit TomeDrop", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "")
         item.menu = m
 
         let bar = NSMenu()
@@ -82,8 +82,8 @@ final class App: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavigationDele
             top.submenu = sub
             bar.addItem(top)
         }
-        add("LitSync", [("Hide LitSync", #selector(NSApplication.hide(_:)), "h"),
-                        ("Quit LitSync", #selector(NSApplication.terminate(_:)), "q")])
+        add("TomeDrop", [("Hide TomeDrop", #selector(NSApplication.hide(_:)), "h"),
+                        ("Quit TomeDrop", #selector(NSApplication.terminate(_:)), "q")])
         add("Edit", [("Undo", Selector(("undo:")), "z"), ("Cut", #selector(NSText.cut(_:)), "x"),
                      ("Copy", #selector(NSText.copy(_:)), "c"), ("Paste", #selector(NSText.paste(_:)), "v"),
                      ("Select All", #selector(NSText.selectAll(_:)), "a")])
@@ -114,9 +114,9 @@ final class App: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavigationDele
 }
 
 #if TESTING
-let e = ProcessInfo.processInfo.environment, port = UInt16(e["LITSYNC_PORT"]!)!
+let e = ProcessInfo.processInfo.environment, port = UInt16(e["TOMEDROP_PORT"]!)!
 let testLib = try Library()
-let testServer = try Server(testLib, page: URL(fileURLWithPath: e["LITSYNC_PAGE"]!), ports: port...port)
+let testServer = try Server(testLib, page: URL(fileURLWithPath: e["TOMEDROP_PAGE"]!), ports: port...port)
 testServer.start()
 testLib.start()
 dispatchMain()

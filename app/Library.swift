@@ -31,8 +31,8 @@ struct Book {
 }
 
 final class Library {
-    let home = env["LITSYNC_HOME"].map { URL(fileURLWithPath: $0) }
-        ?? fm.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("LitSync")
+    let home = env["TOMEDROP_HOME"].map { URL(fileURLWithPath: $0) }
+        ?? fm.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0].appendingPathComponent("TomeDrop")
     private let booksDir, cacheDir, configFile: URL
     private let lock = NSRecursiveLock()      // guards everything below; never held while refreshing
     private let editLock = NSRecursiveLock()  // one import, sync, removal or cover change at a time
@@ -80,7 +80,7 @@ final class Library {
 
     /// Apple Books keeps its library in iCloud Drive, or in its own container when iCloud is off.
     private var appleDir: URL {
-        if let p = env["LITSYNC_APPLE_DIR"] { return URL(fileURLWithPath: p) }
+        if let p = env["TOMEDROP_APPLE_DIR"] { return URL(fileURLWithPath: p) }
         let lib = URL(fileURLWithPath: NSHomeDirectory() + "/Library")
         let cloud = lib.appendingPathComponent("Mobile Documents/iCloud~com~apple~iBooks/Documents")
         return fm.fileExists(atPath: cloud.path) ? cloud
@@ -184,7 +184,7 @@ final class Library {
             let names: [String]
             do { names = try fm.contentsOfDirectory(atPath: dir.path).sorted() } catch {
                 if fm.fileExists(atPath: dir.path) {
-                    problem = "LitSync cannot read \(isApple ? "your Apple Books library" : "its library"). \(error.localizedDescription)"
+                    problem = "TomeDrop cannot read \(isApple ? "your Apple Books library" : "its library"). \(error.localizedDescription)"
                 }
                 continue
             }
@@ -274,11 +274,11 @@ final class Library {
         try replace(b.own.first ?? booksDir.appendingPathComponent("\(id).epub"), with: tmp)
         note("Changed the cover of \(b.info.title)")
         refresh()
-        return b.apple.isEmpty ? "Cover changed" : "Cover changed in LitSync. Apple Books still has the old one. "
+        return b.apple.isEmpty ? "Cover changed" : "Cover changed in TomeDrop. Apple Books still has the old one. "
             + "To replace it, remove the book from Apple Books only, then sync it again."
     }
 
-    enum Place: String { case litsync, apple, both }
+    enum Place: String { case tomedrop, apple, both }
 
     /// Every removed file goes to the Trash.
     func remove(_ ids: [String], from place: Place) throws -> String {
@@ -295,11 +295,11 @@ final class Library {
             let what = called(done), copy = done.count == 1 ? "copy" : "copies"
             switch place {
             case .both: text = "\(what) moved to the Trash"
-            case .apple: text = "Apple Books \(copy) of \(what) moved to the Trash. Still in LitSync."
-            case .litsync where done.allSatisfy(\.own.isEmpty):
-                text = "\(what) removed from LitSync. Nothing was deleted; still in Apple Books."
-            case .litsync:
-                text = "LitSync \(copy) of \(what) moved to the Trash."
+            case .apple: text = "Apple Books \(copy) of \(what) moved to the Trash. Still in TomeDrop."
+            case .tomedrop where done.allSatisfy(\.own.isEmpty):
+                text = "\(what) removed from TomeDrop. Nothing was deleted; still in Apple Books."
+            case .tomedrop:
+                text = "TomeDrop \(copy) of \(what) moved to the Trash."
                     + (done.allSatisfy(\.apple.isEmpty) ? "" : " Books in Apple Books are still there.")
             }
             note(text)
@@ -309,9 +309,9 @@ final class Library {
     }
 
     private func removeOne(_ b: Book, _ place: Place) throws {
-        if place != .litsync && !b.apple.isEmpty {
+        if place != .tomedrop && !b.apple.isEmpty {
             var kept: URL?
-            if place == .apple && b.own.isEmpty {  // LitSync needs its own copy before Apple's goes
+            if place == .apple && b.own.isEmpty {  // TomeDrop needs its own copy before Apple's goes
                 kept = booksDir.appendingPathComponent("\(b.id).\(b.ext)")
                 try fm.copyItem(at: file(for: b), to: kept!)
             }
@@ -325,7 +325,7 @@ final class Library {
         for u in b.own { try trash(u) }
         clearCache(b.id)
         mark(b.id, false)
-        if place == .litsync && !b.apple.isEmpty {  // still in Apple's folder, so remember to skip it
+        if place == .tomedrop && !b.apple.isEmpty {  // still in Apple's folder, so remember to skip it
             locked { cfg.hidden[b.id] = b.info.title; save() }
         }
     }
@@ -337,7 +337,7 @@ final class Library {
 
     private func trash(_ u: URL) throws {
         #if TESTING
-        let bin = env["LITSYNC_TEST_DIR"]!
+        let bin = env["TOMEDROP_TEST_DIR"]!
         if fm.fileExists(atPath: bin + "/FAIL") { throw BadBook("test failure") }
         return try fm.moveItem(atPath: u.path, toPath: bin + "/" + UUID().uuidString + "-" + u.lastPathComponent)
         #else
@@ -349,7 +349,7 @@ final class Library {
 
     private func openInBooks(_ urls: [URL]) throws {
         #if TESTING
-        let f = env["LITSYNC_TEST_DIR"]! + "/opened"
+        let f = env["TOMEDROP_TEST_DIR"]! + "/opened"
         let old = (try? String(contentsOfFile: f, encoding: .utf8)) ?? ""
         try (old + urls.map { $0.path + "\n" }.joined()).write(toFile: f, atomically: true, encoding: .utf8)
         #else

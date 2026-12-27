@@ -20,7 +20,7 @@ final class Server {
             }
             close(s)
         }
-        throw BadBook("No network port is free for LitSync to use.")
+        throw BadBook("No network port is free for TomeDrop to use.")
     }
 
     private static func address(_ ip: in_addr_t, _ port: UInt16) -> sockaddr_in {
@@ -193,7 +193,7 @@ final class Server {
 
         func post(_ path: String) {
             // The custom header stops other websites from posting here through the browser.
-            guard isOwner, headers["x-litsync"] == "1" else { return missing() }
+            guard isOwner, headers["x-tomedrop"] == "1" else { return missing() }
             do {
                 let size = Int(headers["content-length"] ?? "") ?? 0
                 var text = ""
@@ -246,13 +246,13 @@ enum Feed {
         var out = """
         <?xml version="1.0" encoding="utf-8"?>
         <feed xmlns="http://www.w3.org/2005/Atom" xmlns:opds="http://opds-spec.org/2010/catalog">
-        <id>urn:litsync:library</id><title>LitSync</title><updated>\(when(books.map(\.added).max() ?? 0))</updated>
-        <author><name>LitSync</name></author>
+        <id>urn:tomedrop:library</id><title>TomeDrop</title><updated>\(when(books.map(\.added).max() ?? 0))</updated>
+        <author><name>TomeDrop</name></author>
         <link rel="self" href="\(base)/opds" type="\(type)"/><link rel="start" href="\(base)/opds" type="\(type)"/>
 
         """
         for b in books {
-            out += "<entry><id>urn:litsync:\(b.id)</id><title>\(esc(b.info.title))</title><updated>\(when(b.added))</updated>"
+            out += "<entry><id>urn:tomedrop:\(b.id)</id><title>\(esc(b.info.title))</title><updated>\(when(b.added))</updated>"
                 + "<author><name>\(esc(b.info.author.nonEmpty ?? "Unknown"))</name></author>"
             if let c = b.info.cover {
                 for rel in ["image", "image/thumbnail"] {
@@ -266,10 +266,10 @@ enum Feed {
 
     static func page(_ books: [Book], _ base: String) -> String {
         """
-        <!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>LitSync</title>
+        <!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>TomeDrop</title>
         <style>body{font:20px/1.4 serif;margin:20px;color:#000;background:#fff}ul{padding:0;list-style:none}
         li{padding:14px 0;border-bottom:1px solid #000}a{color:#000}</style>
-        <h1>LitSync</h1><p>\(books.count) \(books.count == 1 ? "book" : "books"), newest first. Tap to download.</p><ul>
+        <h1>TomeDrop</h1><p>\(books.count) \(books.count == 1 ? "book" : "books"), newest first. Tap to download.</p><ul>
         """ + books.map { "<li><a href=\"\(base)/book/\($0.id).\($0.ext)\">\(esc($0.info.title))</a><br>\(esc($0.info.author))</li>" }.joined() + "</ul>"
     }
 }
