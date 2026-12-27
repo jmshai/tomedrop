@@ -166,7 +166,7 @@ final class Server {
         }
 
         func sendBook(_ b: Book) throws {
-            let f = try FileHandle(forReadingFrom: lib.file(for: b))
+            let url = try lib.file(for: b), f = try FileHandle(forReadingFrom: url)
             defer { try? f.close() }
             let size = Int(try f.seekToEnd())
             try f.seek(toOffset: 0)
@@ -176,6 +176,7 @@ final class Server {
                 "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-._~"))!
             head(200, bookTypes[b.ext]!, size, ["Content-Disposition: attachment; filename=\"book.\(b.ext)\"; filename*=UTF-8''\(safe)"])
             if method == "HEAD" { return }
+            if b.ext == "epub" { lib.progress.served(b.id, url) }
             while let d = try f.read(upToCount: 1 << 18), !d.isEmpty { if !send(d) { return } }
         }
 
@@ -218,6 +219,11 @@ final class Server {
                     case "/api/options": try lib.setOptions(o)
                     case "/api/sync": text = try lib.sync(ids)
                     case "/api/unhide": lib.unhide(o["id"] as? String ?? "")
+                    case "/api/progress":
+                        text = o["on"] as? Bool == false ? try lib.progress.turnOff()
+                            : try lib.progress.signIn(server: o["server"] as? String ?? "", user: o["user"] as? String ?? "",
+                                                      password: o["password"] as? String ?? "", create: o["create"] as? Bool == true)
+                    case "/api/resume": text = try lib.progress.resume(o["id"] as? String ?? "")
                     case "/api/remove":
                         guard let p = Library.Place(rawValue: o["where"] as? String ?? "") else { throw BadBook("Unknown choice") }
                         text = try lib.remove(ids, from: p)

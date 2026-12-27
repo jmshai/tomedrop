@@ -46,6 +46,7 @@ final class Library {
     private var pending: Set<String> = []
     private var sent: [String: Date] = [:]    // when a book went to Apple Books, to avoid importing it twice
     private var watchAppleUntil = Date.distantPast
+    private(set) lazy var progress = Progress(self)
 
     init() throws {
         booksDir = home.appendingPathComponent("books")
@@ -60,6 +61,7 @@ final class Library {
         }
         if cfg.seen == nil { baseline() }
         save()
+        _ = progress
     }
 
     @discardableResult private func locked<T>(_ f: () throws -> T) rethrows -> T {
@@ -118,6 +120,7 @@ final class Library {
 
     func start() {
         refresh()
+        progress.start()
         Thread.detachNewThread { [self] in
             var last = Date()
             while true {
@@ -369,13 +372,14 @@ final class Library {
     func state(address: String, base: String) -> [String: Any] {
         let list = ordered().map { b -> [String: Any] in
             ["id": b.id, "title": b.info.title, "author": b.info.author, "added": b.added, "ext": b.ext, "cover": b.info.cover != nil,
-             "apple": !b.apple.isEmpty, "synced": b.synced, "v": b.print, "sending": b.apple.isEmpty && recentlySent(b.id)]
+             "apple": !b.apple.isEmpty, "synced": b.synced, "v": b.print, "sending": b.apple.isEmpty && recentlySent(b.id),
+             "place": progress.waiting(b.id) as Any? ?? NSNull()]
         }
         return locked {
             ["books": list, "hidden": cfg.hidden.sorted { $0.value < $1.value }.map { ["id": $0.key, "title": $0.value] },
              "skipped": skipped.map { ["name": $0.name, "why": $0.why] }, "log": log.prefix(12).map { ["at": $0.at, "text": $0.text] as [String: Any] },
              "error": error, "lastDevice": lastDevice as Any? ?? NSNull(), "watch": cfg.watch, "auto": cfg.auto, "pdf": cfg.pdf,
-             "apple": cfg.apple, "base": base, "address": address]
+             "apple": cfg.apple, "base": base, "address": address, "progress": progress.state()]
         }
     }
 }

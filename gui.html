@@ -72,6 +72,7 @@ h2{font-size:13px;font-weight:700;margin:24px 0 8px 12px}.pane>h2:first-child{ma
 .sw{-webkit-appearance:none;appearance:none;flex:none;width:38px;height:22px;border-radius:11px;background:var(--off);position:relative;transition:background .18s}
 .sw::after{content:"";position:absolute;width:18px;height:18px;top:2px;left:2px;border-radius:50%;background:#fff;box-shadow:0 1px 2px #0004;transition:transform .18s}
 .sw:checked{background:var(--accent)}.sw:checked::after{transform:translateX(16px)}
+.row label:not(.row){flex:1}.field{width:min(280px,60%);height:26px;padding:0 8px;border:0;border-radius:6px;background:var(--bg);color:var(--ink);box-shadow:inset 0 0 0 .5px var(--line);font:inherit}
 .empty{grid-column:1/-1;text-align:center;color:var(--dim);padding:90px 0}
 body.drag main{box-shadow:inset 0 0 0 3px var(--accent)}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
@@ -99,7 +100,14 @@ body.drag main{box-shadow:inset 0 0 0 3px var(--accent)}
 <section id="activity" class="pane" hidden><div class="group" id="log"></div><div id="skipbox"><h2>Not Shared</h2><div class="group" id="skipped"></div></div></section>
 <section id="settings" class="pane" hidden><h2>Importing</h2><div class="group"><div class="row"><div>Watched folder<div class="dim" id="watch"></div></div><button class="btn" id="choose">Choose…</button></div>
 <label class="row"><div>Sync new books automatically<div class="dim">Skips the chance to change the cover first.</div></div><input class="sw" type="checkbox" role="switch" id="auto"></label>
-<label class="row"><div>Import PDFs<div class="dim">Only PDFs added after you turn this on.</div></div><input class="sw" type="checkbox" role="switch" id="pdf"></label></div><div id="hidbox" hidden><h2>Removed from TomeDrop Only</h2><div class="group" id="hidden"></div><p class="note">These are still in Apple Books, but TomeDrop doesn’t share them with your e-reader.</p></div></section>
+<label class="row"><div>Import PDFs<div class="dim">Only PDFs added after you turn this on.</div></div><input class="sw" type="checkbox" role="switch" id="pdf"></label></div>
+<h2>Reading Progress (Experimental)</h2><div class="group" id="pgoff"><div class="row"><div>KOReader sync server<div class="dim">Sends your place in Apple Books to KOReader, and offers to continue where KOReader left off.</div></div></div>
+<div class="row"><label for="pserver">Server</label><input class="field" id="pserver" placeholder="https://sync.example.com" autocomplete="off" spellcheck="false"></div>
+<div class="row"><label for="puser">Username</label><input class="field" id="puser" autocomplete="off" spellcheck="false"></div>
+<div class="row"><label for="ppass">Password</label><input class="field" id="ppass" type="password" autocomplete="off"></div>
+<div class="row"><div></div><button class="btn" id="pnew">Create Account</button><button class="btn primary" id="pin">Sign In</button></div></div>
+<div class="group" id="pgon" hidden><div class="row"><div><span id="pwho"></span><div class="dim" id="pstat"></div></div><button class="btn" id="pout">Turn Off</button></div></div>
+<p class="note">Use the same server and account in KOReader. The server receives your reading positions, not your books. macOS may ask to let TomeDrop read data from Books.</p><div id="hidbox" hidden><h2>Removed from TomeDrop Only</h2><div class="group" id="hidden"></div><p class="note">These are still in Apple Books, but TomeDrop doesn’t share them with your e-reader.</p></div></section>
 </main>
 <dialog id="ask" aria-labelledby="rt"><h3 id="rt"></h3><p id="rp"></p><div id="ro"></div><button class="btn" id="rc">Cancel</button></dialog>
 <div id="menu" popover></div><div id="toast" role="status"></div>
@@ -124,7 +132,7 @@ function bar(){const lib=view==='library',n=S?S.books.filter(b=>!b.synced).lengt
  $('sync').disabled=!n;$('sync').textContent=n?'Sync '+n+(n===1?' Book':' Books'):'All Synced';$('rmsel').disabled=!sel.size;
  $('syncsel').disabled=!S||!S.books.some(b=>sel.has(b.id)&&(!b.synced||S.apple&&!b.apple&&!b.sending));if(lib)$('title').textContent=selecting?sel.size+' Selected':'Library'}
 function mode(on){selecting=on;if(!on)sel.clear();paint();bar()}
-function menu(b,btn){const m=$('menu'),items=[];if(b.ext==='epub')items.push(['Change Cover…',()=>{artFor=b.id;$('art').click()}]);
+function menu(b,btn){const m=$('menu'),items=[];if(b.place)items.push(['Continue in Apple Books',()=>post('resume',JSON.stringify({id:b.id}))]);if(b.ext==='epub')items.push(['Change Cover…',()=>{artFor=b.id;$('art').click()}]);
  if(!b.synced||S.apple&&!b.apple&&!b.sending)items.push([b.synced?'Add to Apple Books':'Sync',()=>sync([b.id])]);items.push(['Remove…',()=>ask([b])]);
  m.replaceChildren(...items.map(([l,f])=>{const x=el('button','',l);x.onclick=()=>{m.hidePopover();f()};return x}));m.showPopover();
  const r=btn.getBoundingClientRect();m.style.left=Math.max(8,Math.min(r.right-m.offsetWidth,innerWidth-m.offsetWidth-8))+'px';m.style.top=(r.bottom+m.offsetHeight+8>innerHeight?r.top-m.offsetHeight-4:r.bottom+4)+'px';m.firstChild.focus()}
@@ -142,18 +150,20 @@ $('rmsel').onclick=()=>ask(S.books.filter(b=>sel.has(b.id)));
 $('art').onchange=async e=>{const f=e.target.files[0];if(f&&artFor)await cover(artFor,f);e.target.value=''};
 window.setFolder=p=>post('options',JSON.stringify({watch:p}));
 function books(){const q=$('q').value.toLowerCase(),list=S.books.filter(b=>(b.title+' '+b.author).toLowerCase().includes(q));
- const sig=JSON.stringify([list.map(b=>[b.id,b.apple,b.synced,b.sending,b.v]),S.books.length,S.apple]);$('count').textContent=S.books.length;
+ const sig=JSON.stringify([list.map(b=>[b.id,b.apple,b.synced,b.sending,b.v,b.place]),S.books.length,S.apple]);$('count').textContent=S.books.length;
  for(const i of sel)if(!S.books.some(b=>b.id===i))sel.delete(i);bar();if(sig===shown)return;shown=sig;
  $('books').replaceChildren(...list.map(b=>{const d=el('div','book'),c=el('div','cover'),blank=()=>{c.querySelector('img')?.remove();c.prepend(el('div','blank',b.title))};
   if(b.cover){const i=el('img');i.loading='lazy';i.alt='';i.onerror=blank;i.src=S.base+'/cover/'+b.id+'?v='+b.v;c.append(i)}else blank();
   d.dataset.id=b.id;d.onclick=()=>{if(selecting)toggle(b.id)};const k=el('span','tick');k.innerHTML='<svg viewBox="0 0 21 21" aria-hidden="true"><path d="M6 10.8 9.2 14 15.2 7.600"/></svg>';c.append(k);const t=el('div','t',b.title);t.title=b.title;d.append(c,t,el('div','dim',b.author));
   const m=el('div','meta');if(b.apple){const a=el('span','inbooks');a.innerHTML='<svg viewBox="0 0 18 18" aria-hidden="true"><path d="M8.300 4.400C6.700 3.300 4.300 3 1.500 3.300v10.500c2.800-.3 5.200 0 6.800 1.100zM9.700 4.400c1.600-1.100 4-1.400 6.800-1.100v10.500c-2.800-.3-5.200 0-6.800 1.100z"/></svg>';a.title='In Apple Books';a.setAttribute('role','img');a.setAttribute('aria-label','In Apple Books');m.append(a)}else m.append(b.sending?el('span','state','Syncing…'):b.synced?el('span','state',S.apple?'E-reader only':'Synced'):el('span','unsynced','Not Synced'));
+  if(b.place){const p=el('span','state',Math.round(b.place.percent*100)+'% on '+b.place.device);p.title='Newer place on '+b.place.device+'. Choose Continue in Apple Books from the menu.';m.append(p)}
   const x=el('button','more','•••');x.title='More';x.setAttribute('aria-label','Options for '+b.title);x.onclick=e=>{e.stopPropagation();menu(b,x)};m.append(x);d.append(m);
   return d}));
  paint();if(!list.length)$('books').append(el('p','empty',S.books.length?'No Results':'Download an EPUB or drop one here.'))}
 async function load(){try{S=await(await fetch('/api/state')).json()}catch{$('error').textContent='TomeDrop has stopped. Open it again to keep syncing.';return}
  $('error').textContent=msg||S.error;$('auto').checked=S.auto;$('apple').checked=S.apple;$('pdf').checked=S.pdf;
  if($('plain').textContent!==S.address){$('plain').textContent=S.address;$('opds').textContent=S.address+'/opds'}
+ const g=S.progress;$('pgoff').hidden=g.on;$('pgon').hidden=!g.on;$('pwho').textContent=g.user+' on '+g.server.replace(/^https?:\/\//,'');$('pstat').textContent=g.error||(g.last?'Checked '+ago(g.last).toLowerCase():'Checking…');if(!g.on&&!$('pserver').value&&document.activeElement!==$('pserver'))$('pserver').value=g.server;
  const w=S.watch.replace(/^\/Users\/[^/]+/,'~');$('watch').textContent=w;$('status').textContent='Watching '+w.split('/').pop();
  $('seen').textContent=S.lastDevice?ago(S.lastDevice):'Not since TomeDrop opened';
  $('log').replaceChildren(...(S.log.length?S.log.map(l=>row(l.text,ago(l.at))):[row('Waiting for new books')]));
@@ -163,6 +173,8 @@ async function upload(fs){const errs=[];for(const f of fs){await post('upload',f
 for(const c of document.querySelectorAll('.copy'))c.onclick=async()=>{const x=$(c.dataset.of);try{await navigator.clipboard.writeText(x.textContent)}catch{getSelection().selectAllChildren(x);document.execCommand('copy')}c.textContent='Copied';setTimeout(()=>c.textContent='Copy',1500)};
 $('choose').onclick=()=>{if(native)return native.postMessage(S.watch);const p=prompt('Folder to watch',S.watch);if(p)setFolder(p)};
 for(const k of['auto','pdf','apple'])$(k).onchange=e=>post('options',JSON.stringify({[k]:e.target.checked}));
+const signIn=async create=>{for(const i of['pin','pnew'])$(i).disabled=true;if(await post('progress',JSON.stringify({server:$('pserver').value,user:$('puser').value,password:$('ppass').value,create})))$('ppass').value='';for(const i of['pin','pnew'])$(i).disabled=false};
+$('pin').onclick=()=>signIn(false);$('pnew').onclick=()=>signIn(true);$('ppass').onkeydown=e=>{if(e.key==='Enter')signIn(false)};$('pout').onclick=()=>post('progress',JSON.stringify({on:false}));
 $('rc').onclick=()=>$('ask').close();
 $('q').oninput=books;$('add').onclick=()=>$('file').click();$('file').onchange=async e=>{await upload([...e.target.files]);e.target.value=''};
 const clearDrop=()=>{document.body.classList.remove('drag');document.querySelector('.drop')?.classList.remove('drop')};

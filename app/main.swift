@@ -114,6 +114,16 @@ final class App: NSObject, NSApplicationDelegate, WKUIDelegate, WKNavigationDele
 }
 
 #if TESTING
+if CommandLine.arguments.count > 2, CommandLine.arguments[1] == "--positions" {  // checks conversion on real books, read-only
+    for path in CommandLine.arguments.dropFirst(2) {
+        do {
+            let r = try Positions(URL(fileURLWithPath: path)).selfCheck(every: 7)
+            print(r.wrong.isEmpty ? "ok" : "WRONG", "tried", r.tried, "wrong", r.wrong.count, "unread", r.unread, r.wrong.first ?? "")
+            if ProcessInfo.processInfo.environment["SAMPLES"] != nil { r.samples.forEach { print($0) } }
+        } catch { print("skipped", error.localizedDescription) }
+    }
+    exit(0)
+}
 let e = ProcessInfo.processInfo.environment, port = UInt16(e["TOMEDROP_PORT"]!)!
 let testLib = try Library()
 let testServer = try Server(testLib, page: URL(fileURLWithPath: e["TOMEDROP_PAGE"]!), ports: port...port)

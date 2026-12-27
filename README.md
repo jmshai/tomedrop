@@ -115,6 +115,18 @@ Closing the window keeps TomeDrop running in the menu bar. To stop it, choose **
 
 Books already downloaded to an e-reader stay there until you delete them on the device.
 
+### Reading progress (experimental)
+
+TomeDrop can share your place in a book between Apple Books and [KOReader](https://koreader.rocks) through a KOReader sync server, either your own or a public one.
+
+1. In TomeDrop, open **Settings**, enter the server and an account under **Reading Progress**, and sign in.
+2. Use the same server and account in KOReader's **Progress sync** menu.
+3. Download the book from TomeDrop's catalog, so both devices have the same file.
+
+Your place in Apple Books is sent automatically while the Mac is awake. When KOReader has a newer place, the book shows it. Choose **Continue in Apple Books** from the book's menu, then turn a page and close the book so your iPhone gets the new place too.
+
+Apple offers no official way to do this. TomeDrop only reads the Apple Books database and never changes it, and an update to Books may pause this feature. Both directions start about half a page before the place you left, as audiobook apps do, so expect to land near it and not on the exact line.
+
 ## Frequently asked questions
 
 ### How do I sync Apple Books with an Android e-reader?
@@ -139,7 +151,7 @@ Calibre is a complete ebook manager with format conversion, metadata editing and
 
 ### Does it sync my reading position?
 
-No. TomeDrop syncs the books, not your progress, highlights or notes.
+Your place in a book, yes, as an experimental option for KOReader. See [Reading progress](#reading-progress-experimental). Highlights and notes are not synced.
 
 ### Does it work away from home?
 
@@ -159,7 +171,7 @@ No. Your e-reader can only download books while it is on the same network as you
 
 ## Privacy and security
 
-- TomeDrop has no account, analytics or ads, and does not upload your books. iCloud syncing is done by Apple Books.
+- TomeDrop has no account, analytics or ads, and does not upload your books. If you turn on reading progress, your positions go to the sync server you choose. iCloud syncing is done by Apple Books.
 - The catalog address contains a private key. Anyone on your network who has the full address can download your synced books, so do not share it.
 - The connection to your e-reader is not encrypted. Use TomeDrop on a network you trust, not on public Wi-Fi.
 - TomeDrop's settings can only be reached from your Mac.
@@ -187,13 +199,15 @@ To run the end-to-end tests, which need Python 3 and only use temporary folders:
 
 ```sh
 cd app
-swiftc -swift-version 5 -O -D TESTING -o /tmp/tomedrop-test Zip.swift Epub.swift Library.swift Server.swift main.swift
+swiftc -swift-version 5 -O -D TESTING -o /tmp/tomedrop-test Zip.swift Epub.swift Position.swift Progress.swift Library.swift Server.swift main.swift
 python3 ../tests/test.py /tmp/tomedrop-test
+python3 ../tests/progress.py /tmp/tomedrop-test
 ```
 
 | File | Purpose |
 |---|---|
 | `app/Library.swift` | Watching, importing, syncing and removing books |
+| `app/Position.swift`, `app/Progress.swift` | Converting and syncing reading positions |
 | `app/Epub.swift`, `app/Zip.swift` | Reading EPUB files and changing covers |
 | `app/Server.swift` | The OPDS catalog, download page and local interface |
 | `app/main.swift` | The Mac app, window and menu bar item |

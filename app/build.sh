@@ -4,7 +4,7 @@
 set -e
 cd "${0:A:h}"
 T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
-A="$T/dmg/TomeDrop.app"; OUT="${PWD:h}/dist"; SRC=(Zip.swift Epub.swift Library.swift Server.swift main.swift)
+A="$T/dmg/TomeDrop.app"; OUT="${PWD:h}/dist"; SRC=(Zip.swift Epub.swift Position.swift Progress.swift Library.swift Server.swift main.swift)
 mkdir -p "$A/Contents/MacOS" "$A/Contents/Resources" "$T/i.iconset" "$OUT"
 for arch in arm64 x86_64; do swiftc -swift-version 5 -O -target $arch-apple-macos13.0 -o "$T/$arch" $SRC & P+=($!); done
 swiftc -o "$T/icon" icon.swift && "$T/icon" "$T/i.iconset" && iconutil -c icns -o "$A/Contents/Resources/TomeDrop.icns" "$T/i.iconset"
