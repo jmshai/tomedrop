@@ -169,6 +169,8 @@ No. Your e-reader can only download books while it is on the same network as you
 
 **I changed a cover but Apple Books shows the old one.** Books that were already in Apple Books keep their old copy. Remove the book from **Apple Books Only**, then sync it again.
 
+**Reading progress says TomeDrop does not have permission.** Open **System Settings > Privacy & Security > Files & Folders** and turn on TomeDrop's access to data from other apps. If it is not listed there, add TomeDrop under **Full Disk Access**, which is a broader permission. Then quit TomeDrop from the menu bar and open it again. You may need to repeat this after updating.
+
 ## Privacy and security
 
 - TomeDrop has no account, analytics or ads, and does not upload your books. If you turn on reading progress, your positions go to the sync server you choose. iCloud syncing is done by Apple Books.
