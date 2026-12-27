@@ -1,0 +1,208 @@
+# LitSync
+
+**Sync ebooks from your Mac to Apple Books and your Android e-reader, over your own Wi-Fi.**
+
+LitSync is a small, free Mac app for people who read on both Apple devices and an e-ink reader. Download an EPUB, fix its cover if you want to, and press Sync. The book is added to Apple Books, which delivers it to your iPhone and iPad through iCloud, and it becomes available to your Boox, Hisense, Meebook or other Android e-reader through a private catalog on your home network.
+
+If you have been looking for a way to use your Apple Books library on an Android e-reader, or for a lightweight Calibre alternative on macOS, this is what LitSync is for.
+
+![LitSync library on macOS showing synced and unsynced EPUB books](docs/library.png)
+
+**[Download LitSync for Mac](https://github.com/jmshai/litsync/releases/latest/download/LitSync.dmg)** (macOS 13 or later, Apple silicon and Intel, under 1 MB)
+
+## Contents
+
+- [Features](#features)
+- [Install](#install)
+- [Allow LitSync in System Settings](#allow-litsync-in-system-settings)
+- [First use](#first-use)
+- [Connect your e-reader](#connect-your-e-reader)
+- [Everyday use](#everyday-use)
+- [Frequently asked questions](#frequently-asked-questions)
+- [Troubleshooting](#troubleshooting)
+- [Privacy and security](#privacy-and-security)
+- [Uninstall](#uninstall)
+- [Build from source](#build-from-source)
+- [License](#license)
+
+## Features
+
+- **Watches your Downloads folder.** New EPUB files appear in LitSync by themselves. PDFs are optional.
+- **Nothing syncs until you say so.** New books are marked Not Synced, so you can check them first. Automatic syncing is available in Settings.
+- **Change EPUB covers.** Choose an image or drag one onto a book. The cover is saved inside the EPUB file, so it travels with the book.
+- **Works with your existing Apple Books library.** DRM-free books already in Apple Books are shared with your e-reader too.
+- **Sync or remove in bulk.** Select several books and remove them from LitSync, from Apple Books, or from both. Removed files go to the Trash.
+- **OPDS catalog.** Works with reading apps that support OPDS, and has a plain download page for e-readers that only have a browser.
+- **No account and no LitSync cloud.** Books go directly from your Mac to your e-reader.
+
+![Selecting several books in LitSync to sync or remove them together](docs/select.png)
+
+## Install
+
+1. Download [LitSync.dmg](https://github.com/jmshai/litsync/releases/latest/download/LitSync.dmg).
+2. Open the file and drag **LitSync** onto the **Applications** folder.
+3. Open **LitSync** from Applications.
+
+macOS will block it the first time. The next section explains why and how to allow it.
+
+## Allow LitSync in System Settings
+
+LitSync is not signed with a paid Apple Developer certificate, so macOS cannot verify who made it and shows a warning such as "LitSync Not Opened". You only need to allow it once per version:
+
+1. Open LitSync and, when the warning appears, click **Done**. Do not click Move to Trash.
+2. Open **System Settings** and go to **Privacy & Security**.
+3. Scroll down to **Security**. Next to the message about LitSync, click **Open Anyway**.
+4. Click **Open Anyway** again and enter your Mac password or use Touch ID.
+
+The **Open Anyway** button only appears for about an hour after you try to open the app. If it is missing, open LitSync again and go back to Privacy & Security.
+
+Only do this for apps you trust. If you prefer, read the code in this repository and [build LitSync yourself](#build-from-source).
+
+### Permissions macOS may ask for
+
+| Request | Why LitSync needs it |
+|---|---|
+| Downloads folder | To notice new books |
+| Data from other apps, or iCloud Drive | To read your Apple Books library |
+| Local network or incoming connections | To let your e-reader download books |
+
+If you clicked Don't Allow by mistake, you can change it in **System Settings > Privacy & Security**, under **Files & Folders** or **Local Network**. For incoming connections, look in **System Settings > Network > Firewall > Options**.
+
+## First use
+
+1. **Open LitSync.** If you use Apple Books, your existing books appear in the Library. Books already in Downloads are left alone; only new arrivals are imported. Use **Add Books** or drag files in to add older ones.
+2. **Decide about Apple Books.** It is on by default. If you only use an e-reader, turn off **Use Apple Books** in **Devices**.
+3. **For iPhone and iPad,** check that iCloud is on for Books on every device: System Settings (or Settings) > your name > iCloud, then turn on Books and iCloud Drive.
+4. **Connect your e-reader** using the steps below.
+5. **Optional:** click the LitSync icon in the menu bar and choose **Open at Login**.
+
+Want something to test with? [Project Gutenberg](https://www.gutenberg.org) has thousands of free, public-domain EPUB books.
+
+## Connect your e-reader
+
+Your Mac and e-reader must be on the same network, and LitSync must be running.
+
+### With a reading app (recommended)
+
+1. In LitSync, open **Devices** and copy the **Catalog address**.
+2. On the e-reader, open a reading app that supports OPDS, such as [KOReader](https://koreader.rocks), [Readest](https://readest.com) or Moon+ Reader.
+3. Add a new OPDS catalog in that app and enter the address.
+4. Open the catalog and tap a book to download it. Some apps can also download new books from a catalog automatically.
+
+### With a web browser
+
+Open the **Download page** address from **Devices** in the e-reader's browser and tap a book. Nothing needs to be installed.
+
+## Everyday use
+
+1. Download an EPUB. It appears in LitSync within about ten seconds, marked **Not Synced**.
+2. To change the cover, click the three dots under the book and choose **Change Cover**, or drag an image onto it.
+3. Click **Sync**. The book is added to Apple Books and appears in your e-reader's catalog. A small book icon shows that it is in Apple Books.
+
+Closing the window keeps LitSync running in the menu bar. To stop it, choose **Quit LitSync** there.
+
+### Removing books
+
+| Choice | What happens |
+|---|---|
+| Remove from Both | LitSync's copy and the Apple Books copy go to the Trash |
+| LitSync Only | The book stays in Apple Books but is no longer shared with your e-reader |
+| Apple Books Only | The Apple Books copy goes to the Trash and your e-reader can still download the book |
+
+Books already downloaded to an e-reader stay there until you delete them on the device.
+
+## Frequently asked questions
+
+### How do I sync Apple Books with an Android e-reader?
+
+Apple Books has no Android app, so its library cannot be opened on Android directly. LitSync reads the DRM-free EPUB and PDF files in your Apple Books library on the Mac and offers them to your e-reader as an OPDS catalog.
+
+### Which e-readers work?
+
+Any device that can run an OPDS reading app or open a web page and download files from it should work. That includes Android e-readers and e-ink phones from Boox (Onyx), Hisense, Meebook and Bigme, as well as Android phones and tablets. Kobo and PocketBook devices running KOReader can use the catalog too. LitSync has not been tested on every model.
+
+### Does it work with Kindle?
+
+Not directly. Kindle devices do not open EPUB files downloaded this way. Amazon's Send to Kindle is a better fit.
+
+### Can I read books I bought from the Apple Books store on my e-reader?
+
+Usually not. Most purchased books are copy-protected and only open in Apple Books. LitSync does not remove DRM, and it skips protected files.
+
+### How is it different from Calibre?
+
+Calibre is a complete ebook manager with format conversion, metadata editing and much more. LitSync does one job: get EPUBs from your Mac to Apple Books and your e-reader, with the right cover. If you need conversion, use Calibre.
+
+### Does it sync my reading position?
+
+No. LitSync syncs the books, not your progress, highlights or notes.
+
+### Does it work away from home?
+
+No. Your e-reader can only download books while it is on the same network as your Mac. Books that are already downloaded work anywhere.
+
+## Troubleshooting
+
+**The e-reader cannot connect.** Check that both devices are on the same Wi-Fi, that LitSync is running and that the Mac is awake. Compare the address with the one in **Devices**, because your Mac's address can change. Guest networks and VPNs often block devices from seeing each other.
+
+**A downloaded book does not appear.** Look in **Activity** for the reason. The file must be directly in the watched folder, not in a subfolder, and must be an EPUB. PDFs have to be turned on in **Settings**.
+
+**A book does not reach my iPhone.** Check that it is in Books on the Mac first. If it is, iCloud may need a few minutes, or Books may be turned off in iCloud settings.
+
+**A removed book still shows in Apple Books.** Quit Books with Command-Q and open it again. If it is still there, delete it in Books. Apple does not offer other apps an official way to delete books, so LitSync moves the book's file to the Trash instead.
+
+**I changed a cover but Apple Books shows the old one.** Books that were already in Apple Books keep their old copy. Remove the book from **Apple Books Only**, then sync it again.
+
+## Privacy and security
+
+- LitSync has no account, analytics or ads, and does not upload your books. iCloud syncing is done by Apple Books.
+- The catalog address contains a private key. Anyone on your network who has the full address can download your synced books, so do not share it.
+- The connection to your e-reader is not encrypted. Use LitSync on a network you trust, not on public Wi-Fi.
+- LitSync's settings can only be reached from your Mac.
+
+## Uninstall
+
+1. Choose **Quit LitSync** from the menu bar, then move the app to the Trash.
+2. To remove its settings and its copies of your books, delete `~/Library/Application Support/LitSync`.
+
+Your Apple Books library is not affected.
+
+## Build from source
+
+You need a Mac with Apple's Command Line Tools (`xcode-select --install`). There are no other dependencies.
+
+```sh
+git clone https://github.com/jmshai/litsync.git
+cd litsync
+app/build.sh
+```
+
+This creates `dist/LitSync.app` and `dist/LitSync.dmg`.
+
+To run the end-to-end tests, which need Python 3 and only use temporary folders:
+
+```sh
+cd app
+swiftc -swift-version 5 -O -D TESTING -o /tmp/litsync-test Zip.swift Epub.swift Library.swift Server.swift main.swift
+python3 ../tests/test.py /tmp/litsync-test
+```
+
+| File | Purpose |
+|---|---|
+| `app/Library.swift` | Watching, importing, syncing and removing books |
+| `app/Epub.swift`, `app/Zip.swift` | Reading EPUB files and changing covers |
+| `app/Server.swift` | The OPDS catalog, download page and local interface |
+| `app/main.swift` | The Mac app, window and menu bar item |
+| `gui.html` | The interface |
+
+## Contributing
+
+Bug reports and suggestions are welcome in [Issues](https://github.com/jmshai/litsync/issues). For e-reader problems, please include the device model and reading app. Leave out your catalog address, because it contains your private key.
+
+## License
+
+LitSync is free and open source under the [MIT License](LICENSE).
+
+---
+
+LitSync is an independent project and is not affiliated with Apple, Amazon, Calibre or any e-reader maker. Apple Books, iPhone, iPad and Mac are trademarks of Apple Inc.

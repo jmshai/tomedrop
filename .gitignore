@@ -1,0 +1,4 @@
+dist/
+python-version/
+__pycache__/
+.DS_Store
